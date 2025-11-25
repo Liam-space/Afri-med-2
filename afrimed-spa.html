@@ -1,0 +1,653 @@
+<!-- Save this file as afrimed-spa.html and open in your browser -->
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Afri-med — SPA (Doctor + Student)</title>
+
+  <!-- Remix icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lottie -->
+  <script defer src="https://unpkg.com/lottie-web@latest/build/player/lottie.min.js"></script>
+
+  <style>
+  /* ---------------------------
+     GLOBAL / THEME / GLASS
+     --------------------------- */
+  :root{
+    --green:#2e7d32;
+    --blue:#005f99;
+    --brown:#8a5a3b;
+    --white:#ffffff;
+    --muted:#6b7280;
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --text:#07121a;
+    --page-bg: linear-gradient(120deg,#eef6f2 0%, #f6fff2 100%);
+    --card-bg: #fff;
+    --shadow: 0 10px 30px rgba(7,10,14,0.08);
+    --radius: 14px;
+  }
+  [data-theme="dark"]{
+    --glass-bg: rgba(10,15,20,0.48);
+    --glass-border: rgba(255,255,255,0.06);
+    --text:#e6eef6;
+    --muted:#9aa8bb;
+    --page-bg: linear-gradient(120deg,#071018 0%, #0b1f1a 100%);
+    --card-bg: #0f1720;
+    --shadow: 0 18px 40px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:var(--page-bg);color:var(--text);-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1200px;margin:0 auto;padding:18px}
+
+  .glass{
+    background:var(--glass-bg);
+    border-radius:var(--radius);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow);
+    padding:14px;
+    backdrop-filter: blur(8px) saturate(120%);
+  }
+
+  .pop{transition:transform .18s ease,box-shadow .18s}
+  .pop:hover{transform:translateY(-6px);box-shadow:0 18px 30px rgba(2,6,23,0.12)}
+
+  .btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer}
+  .btn-primary{background:linear-gradient(90deg,var(--green),var(--blue));color:white;font-weight:600}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* ---------------------------
+     LAYOUT: SPA STRUCTURE
+     --------------------------- */
+  /* Sidebar + content */
+  .app{
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+  }
+
+  /* Sidebar */
+  #sidebar{
+    position:fixed;
+    left:18px;
+    top:18px;
+    bottom:18px;
+    width:260px;
+    z-index:120;
+  }
+  #sidebar .glass{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:16px}
+  .brand-row{display:flex;gap:10px;align-items:center}
+  .brand-mark{width:44px;height:44px;border-radius:8px;background:linear-gradient(90deg,var(--blue),var(--green))}
+
+  .nav{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;color:var(--text);transition:all .16s}
+  .nav-item i{font-size:18px;color:var(--muted)}
+  .nav-item span{flex:1}
+  .nav-item:hover{transform:translateX(6px);background:linear-gradient(90deg,var(--green),#27ae60);color:white}
+  .nav-item.active{background:linear-gradient(90deg,var(--blue),#4aa3e0);color:white}
+
+  .sidebar-footer{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+
+  /* hamburger */
+  #hamburger{
+    position:fixed;
+    left:300px;
+    top:24px;
+    z-index:130;
+    width:48px;height:40px;border-radius:10px;background:var(--glass-bg);border:1px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  #hamburger span{display:block;width:18px;height:2px;background:var(--text);margin:3px 0;border-radius:2px;transition:all .22s}
+  #hamburger.active span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+  #hamburger.active span:nth-child(2){opacity:0}
+  #hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+  /* content area */
+  .content{
+    margin-left:320px;
+    padding:28px;
+    width:100%;
+    min-height:100vh;
+  }
+
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+  .page-title{font-size:24px;font-weight:700;margin:0}
+
+  /* KPI grid */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card-bg);padding:14px;border-radius:12px;box-shadow:0 8px 18px rgba(2,6,23,0.06)}
+  .kpi .label{color:var(--muted);font-size:13px}
+  .kpi .value{font-size:22px;font-weight:700;margin-top:8px}
+
+  /* panels */
+  .panel-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:18px}
+  .panel{background:var(--card-bg);padding:14px;border-radius:12px;box-shadow:0 8px 18px rgba(2,6,23,0.06)}
+
+  /* patients grid */
+  .patients-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .patient-card{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#f8fbff);border-left:6px solid var(--green)}
+
+  /* table */
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{padding:10px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:left}
+  .table th{color:var(--muted);font-size:13px}
+
+  /* student course */
+  .student-top{display:flex;gap:14px;align-items:center;margin-bottom:16px;background:var(--card-bg);padding:12px;border-radius:12px;box-shadow:0 8px 18px rgba(2,6,23,0.06)}
+  .courses-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .course-card{padding:14px;border-radius:12px;background:var(--card-bg);box-shadow:0 8px 18px rgba(2,6,23,0.06)}
+  .progress{height:10px;background:rgba(0,0,0,0.06);border-radius:999px;margin-top:8px}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--blue),#4aa3e0);border-radius:inherit}
+
+  /* small devices (tablet) */
+  @media (max-width:900px){
+    #sidebar{left:16px;top:16px;bottom:16px;width:220px}
+    #hamburger{left:16px}
+    .content{margin-left:0;padding-top:72px}
+    .panel-grid{grid-template-columns:1fr}
+  }
+
+  /* mobile */
+  @media (max-width:600px){
+    #sidebar{width:200px}
+    #hamburger{left:12px;top:14px}
+    .page-title{font-size:20px}
+    .kpi-grid{grid-template-columns:1fr}
+    .students-top{flex-direction:column;align-items:flex-start}
+  }
+
+  /* small helper for hidden state */
+  #sidebar.hidden{display:none}
+  </style>
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="glass" role="navigation" aria-label="Main sidebar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <strong>Afri-med</strong>
+            <div class="muted" style="font-size:12px">Healthcare & Learning</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <!-- Doctor items + Student items (text preserved). Clicking shows corresponding section below. -->
+          <!-- Use data-role to allow role-specific visibility if needed -->
+          <div class="nav-item active" data-target="overview" data-role="doctor student"><i class="ri-dashboard-line"></i><span>Overview</span></div>
+
+          <div class="nav-item" data-target="patients" data-role="doctor"><i class="ri-group-line"></i><span>Patients</span></div>
+          <div class="nav-item" data-target="appointments" data-role="doctor"><i class="ri-calendar-2-line"></i><span>Appointments</span></div>
+          <div class="nav-item" data-target="casefiles" data-role="doctor"><i class="ri-file-list-3-line"></i><span>Case Files</span></div>
+          <div class="nav-item" data-target="analytics" data-role="doctor"><i class="ri-bar-chart-line"></i><span>Analytics</span></div>
+
+          <div style="height:10px"></div>
+
+          <div class="nav-item" data-target="learning" data-role="student"><i class="ri-book-open-line"></i><span>Learning Hub</span></div>
+          <div class="nav-item" data-target="courses" data-role="student"><i class="ri-book-2-line"></i><span>Courses</span></div>
+          <div class="nav-item" data-target="quizzes" data-role="student"><i class="ri-question-answer-line"></i><span>Quizzes</span></div>
+          <div class="nav-item" data-target="ai" data-role="student"><i class="ri-robot-line"></i><span>AI Tutor</span></div>
+
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="darkToggle" class="btn btn-ghost"><i class="ri-moon-line" style="margin-right:8px"></i>Toggle Dark</button>
+        <button id="logoutBtn" class="btn btn-ghost"><i class="ri-logout-box-r-line" style="margin-right:8px"></i>Logout</button>
+      </div>
+    </aside>
+
+    <!-- HAMBURGER -->
+    <div id="hamburger" aria-label="Toggle sidebar" role="button" tabindex="0">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- CONTENT -->
+    <main class="content container" role="main">
+      <!-- LOGIN / ROLE SELECT -->
+      <section id="loginSection" class="page-section" aria-hidden="false">
+        <div class="glass" style="max-width:980px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <h1 style="margin:0;font-size:28px;background:linear-gradient(90deg,var(--green),var(--blue));-webkit-background-clip:text;color:transparent">Afri-med</h1>
+            <div class="muted" style="margin-top:8px">Smart medical & learning platform — demo</div>
+            <p class="muted" style="margin-top:10px">Choose your role and sign in to continue. This SPA demo routes to internal dashboards.</p>
+
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary roleBtn" data-role="doctor">Continue as Doctor</button>
+              <button class="btn btn-primary roleBtn" data-role="student">Continue as Student</button>
+            </div>
+          </div>
+
+          <div style="width:320px;min-width:260px">
+            <div class="glass" style="padding:14px;text-align:center">
+              <div id="loginLottie" style="width:200px;height:200px;margin:0 auto"></div>
+              <div class="muted" style="margin-top:8px">Friendly welcome animation</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOCTOR OVERVIEW -->
+      <section id="overviewSection" class="page-section" style="display:none">
+        <div class="page-header">
+          <h2 class="page-title">Overview</h2>
+          <div class="muted">Hybrid dashboard — glass sidebar, clean content</div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid">
+          <div class="kpi pop"><div class="label">Active Patients</div><div class="value">—</div></div>
+          <div class="kpi pop"><div class="label">Appointments Today</div><div class="value">—</div></div>
+          <div class="kpi pop"><div class="label">Pending Records</div><div class="value">—</div></div>
+          <div class="kpi pop"><div class="label">Bed Occupancy</div><div class="value">—</div></div>
+        </div>
+
+        <div class="panel-grid">
+          <div class="panel pop">
+            <h4>Appointments (7 days)</h4>
+            <canvas id="appointmentsChart" height="110"></canvas>
+          </div>
+          <div class="panel pop">
+            <h4>Patients by Department</h4>
+            <canvas id="deptChart" height="110"></canvas>
+          </div>
+        </div>
+
+        <div class="patient-list pop" style="background:var(--card-bg);padding:12px;border-radius:12px;box-shadow:0 8px 18px rgba(2,6,23,0.06)">
+          <h4>Recent Patients</h4>
+          <div class="patients-grid" id="patientsGrid"></div>
+        </div>
+      </section>
+
+      <!-- PATIENTS -->
+      <section id="patientsSection" class="page-section" style="display:none">
+        <div class="page-header">
+          <h2 class="page-title">Patients</h2>
+          <div>
+            <input id="patientSearch" placeholder="Search patients..." style="padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)" />
+          </div>
+        </div>
+
+        <div class="panel pop">
+          <h4>All Patients</h4>
+          <div id="patientsList"></div>
+        </div>
+      </section>
+
+      <!-- APPOINTMENTS -->
+      <section id="appointmentsSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Appointments</h2></div>
+        <div class="panel pop">
+          <h4>Today's Appointments</h4>
+          <ul id="appointmentList"></ul>
+        </div>
+      </section>
+
+      <!-- CASE FILES -->
+      <section id="casefilesSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Case Files</h2></div>
+        <div class="panel pop"><div id="caseFiles"></div></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="analyticsSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Analytics</h2></div>
+        <div class="panel pop"><div id="analyticsContent"></div></div>
+      </section>
+
+      <!-- STUDENT SECTIONS -->
+      <section id="learningSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Learning Hub</h2></div>
+        <div class="student-top pop">
+          <div id="studentLottie" style="width:96px;height:96px"></div>
+          <div>
+            <h3>Welcome back</h3>
+            <div class="muted">You have <strong id="lessonsCount">0</strong> lessons waiting</div>
+          </div>
+        </div>
+
+        <div class="courses-grid" id="coursesGrid">
+          <!-- course cards populated by JS -->
+        </div>
+      </section>
+
+      <section id="coursesSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Courses</h2></div>
+        <div class="panel pop"><div id="courseList">Course list demo</div></div>
+      </section>
+
+      <section id="quizzesSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Quizzes</h2></div>
+        <div class="panel pop"><p>Quizzes demo</p></div>
+      </section>
+
+      <section id="aiSection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">AI Tutor</h2></div>
+        <div class="panel pop"><p>Ask questions — demo</p></div>
+      </section>
+
+      <section id="communitySection" class="page-section" style="display:none">
+        <div class="page-header"><h2 class="page-title">Community</h2></div>
+        <div class="panel pop"><p>Community demo</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  /************************************************************************
+   * SPA Logic: role handling, sidebar, nav switching, charts, demo data
+   ************************************************************************/
+
+  // State
+  let currentRole = null; // 'doctor' | 'student'
+  const mapping = {
+    // target -> sectionId
+    overview: 'overviewSection',
+    patients: 'patientsSection',
+    appointments: 'appointmentsSection',
+    casefiles: 'casefilesSection',
+    analytics: 'analyticsSection',
+    learning: 'learningSection',
+    courses: 'coursesSection',
+    quizzes: 'quizzesSection',
+    ai: 'aiSection',
+    community: 'communitySection'
+  };
+
+  // Demo data
+  const demoPatients = [
+    {id:1,name:'John K.',age:43,dept:'Outpatient',status:'Stable'},
+    {id:2,name:'Mary A.',age:29,dept:'Surgery',status:'Post-op'},
+    {id:3,name:'Sam O.',age:65,dept:'Chronic',status:'Stable'},
+    {id:4,name:'Lydia N.',age:34,dept:'Maternity',status:'Under observation'}
+  ];
+
+  const demoCourses = [
+    {title:'Anatomy 101',progress:64},
+    {title:'Pharmacology',progress:28},
+    {title:'Clinical Skills',progress:12}
+  ];
+
+  // Helpers
+  function $(sel, ctx=document) { return ctx.querySelector(sel) }
+  function $all(sel, ctx=document) { return Array.from(ctx.querySelectorAll(sel)) }
+
+  // Theme persistence + initial Lottie
+  document.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('afrimed-theme');
+    if(saved) document.documentElement.setAttribute('data-theme', saved);
+
+    // load login Lottie
+    if(window.lottie){
+      try {
+        lottie.loadAnimation({container: document.getElementById('loginLottie'), renderer:'svg', loop:true, autoplay:true, path:'https://assets6.lottiefiles.com/packages/lf20_touohxv0.json'});
+      } catch(e){}
+      try {
+        lottie.loadAnimation({container: document.getElementById('studentLottie'), renderer:'svg', loop:true, autoplay:true, path:'https://assets7.lottiefiles.com/packages/lf20_jb2bm6qe.json'});
+      } catch(e){}
+    }
+
+    // Hook role buttons on login
+    $all('.roleBtn').forEach(b => {
+      b.addEventListener('click', () => {
+        currentRole = b.dataset.role;
+        enterDashboard(currentRole);
+      });
+    });
+
+    // Hook sidebar nav items
+    $all('#sidebar .nav-item').forEach(item=>{
+      item.addEventListener('click', (e) => {
+        const target = item.dataset.target;
+        // restrict by data-role if not allowed
+        const roles = (item.dataset.role || '').split(' ').filter(Boolean);
+        if(roles.length && !roles.includes(currentRole)) {
+          // ignore click if item not for role
+          return;
+        }
+        // mark active
+        $all('#sidebar .nav-item').forEach(n=>n.classList.remove('active'));
+        item.classList.add('active');
+        showSectionForTarget(target);
+        // on small screens hide sidebar
+        if(window.innerWidth < 900) hideSidebar();
+      });
+    });
+
+    // Hamburger
+    const hamb = $('#hamburger');
+    hamb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sb = $('#sidebar');
+      sb.classList.toggle('hidden');
+      hamb.classList.toggle('active');
+    });
+
+    // Click outside to hide sidebar
+    document.addEventListener('click', (e) => {
+      const isSidebar = e.target.closest && e.target.closest('#sidebar');
+      const isHamb = e.target.closest && e.target.closest('#hamburger');
+      if(!isSidebar && !isHamb && window.innerWidth < 900){
+        hideSidebar();
+      }
+    });
+
+    // dark toggle + logout via delegation
+    document.body.addEventListener('click', (e) => {
+      if(e.target && e.target.id === 'darkToggle'){
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = cur === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('afrimed-theme', next);
+      }
+      if(e.target && e.target.id === 'logoutBtn'){
+        logout();
+      }
+    });
+
+    // patients search
+    $('#patientSearch')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      fillPatientTable(q);
+    });
+
+  });
+
+  // Show the correct section for sidebar clicks
+  function showSectionForTarget(target){
+    // if target not present, default to overview
+    const secId = mapping[target] || 'overviewSection';
+    $all('.page-section').forEach(s => s.style.display = 'none');
+    const el = document.getElementById(secId);
+    if(el) el.style.display = '';
+    // update page title (optional)
+  }
+
+  function hideSidebar(){
+    $('#sidebar')?.classList.add('hidden');
+    $('#hamburger')?.classList.remove('active');
+  }
+
+  function enterDashboard(role){
+    currentRole = role;
+    // hide login, show overview by default
+    $('#loginSection').style.display = 'none';
+    // show role-appropriate default section
+    // set visible nav items by role
+    $all('#sidebar .nav-item').forEach(item => {
+      const roles = (item.dataset.role || '').split(' ').filter(Boolean);
+      // if roles defined, show only if includes role, else show always
+      if(roles.length && !roles.includes(role)){
+        item.style.display = 'none';
+      } else {
+        item.style.display = 'flex';
+      }
+      item.classList.remove('active');
+    });
+
+    // set default active item
+    // pick first nav item for role
+    let defaultItem = $all('#sidebar .nav-item').find(n => {
+      const roles = (n.dataset.role || '').split(' ').filter(Boolean);
+      return !roles.length || roles.includes(role);
+    });
+    if(defaultItem) {
+      defaultItem.classList.add('active');
+      const t = defaultItem.dataset.target || 'overview';
+      showSectionForTarget(t);
+    }
+
+    // populate content for role
+    if(role === 'doctor'){
+      populateDoctorOverview();
+      populatePatientsList();
+      populateAppointments();
+      // render charts
+      renderDoctorCharts();
+    } else {
+      populateStudentDashboard();
+    }
+
+    // ensure sidebar visible on wide screens, hidden on small
+    if(window.innerWidth < 900) hideSidebar(); else $('#sidebar').classList.remove('hidden');
+    // scroll to top
+    window.scrollTo(0,0);
+  }
+
+  function logout(){
+    // clear role + show login
+    currentRole = null;
+    $all('.page-section').forEach(s => s.style.display = 'none');
+    $('#loginSection').style.display = '';
+    // show all nav items
+    $all('#sidebar .nav-item').forEach(n => { n.style.display = 'flex'; n.classList.remove('active'); });
+    // make sure sidebar visible on desktop
+    if(window.innerWidth >= 900) $('#sidebar').classList.remove('hidden');
+  }
+
+  /* -------------------------
+     DOCTOR: populate & charts
+     ------------------------- */
+  function populateDoctorOverview(){
+    // KPI values
+    const kpis = {
+      activePatients: demoPatients.length,
+      appointmentsToday: 18,
+      pendingRecords: 6,
+      occupancy: '72%'
+    };
+    const kEls = $all('#kpiGrid .kpi');
+    if(kEls[0]) kEls[0].querySelector('.value').textContent = kpis.activePatients;
+    if(kEls[1]) kEls[1].querySelector('.value').textContent = kpis.appointmentsToday;
+    if(kEls[2]) kEls[2].querySelector('.value').textContent = kpis.pendingRecords;
+    if(kEls[3]) kEls[3].querySelector('.value').textContent = kpis.occupancy;
+
+    // patients grid
+    const pg = $('#patientsGrid');
+    if(pg){
+      pg.innerHTML = '';
+      demoPatients.forEach(p => {
+        const c = document.createElement('div');
+        c.className = 'patient-card pop';
+        c.innerHTML = `<div><strong>${p.name}</strong> <span class="muted" style="float:right">${p.age} yrs</span></div>
+                       <div class="muted">${p.dept} • ${p.status}</div>
+                       <div style="margin-top:8px"><button class="btn btn-ghost" onclick="alert('Open ${p.name}')">Open</button></div>`;
+        pg.appendChild(c);
+      });
+    }
+  }
+
+  function populatePatientsList(){
+    const wrap = $('#patientsList');
+    if(!wrap) return;
+    let html = '<table class="table"><thead><tr><th>Name</th><th>Age</th><th>Department</th><th>Status</th></tr></thead><tbody>';
+    demoPatients.forEach(p => {
+      html += `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.dept}</td><td>${p.status}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+
+  function fillPatientTable(query=''){
+    const q = (query || '').toLowerCase();
+    const filtered = demoPatients.filter(p => p.name.toLowerCase().includes(q) || p.dept.toLowerCase().includes(q));
+    const wrap = $('#patientsList');
+    if(!wrap) return;
+    let html = '<table class="table"><thead><tr><th>Name</th><th>Age</th><th>Department</th><th>Status</th></tr></thead><tbody>';
+    filtered.forEach(p => {
+      html += `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.dept}</td><td>${p.status}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+  }
+
+  function populateAppointments(){
+    const ap = $('#appointmentList');
+    if(ap){
+      ap.innerHTML = '<li>09:00 — John K. (Follow-up)</li><li>10:00 — Mary A. (Fracture)</li><li>11:30 — Sam O. (Chronic care)</li>';
+    }
+  }
+
+  function renderDoctorCharts(){
+    // appointments chart
+    if(window.Chart){
+      const ctx = document.getElementById('appointmentsChart');
+      if(ctx){
+        new Chart(ctx, {
+          type:'bar',
+          data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Appointments',data:[6,8,10,5,4,3,2],backgroundColor:'#4aa3e0'}]},
+          options:{plugins:{legend:{display:false}},responsive:true}
+        });
+      }
+      const ctx2 = document.getElementById('deptChart');
+      if(ctx2){
+        new Chart(ctx2, {
+          type:'doughnut',
+          data:{labels:['Outpatient','Surgery','Maternity','Emergency'],datasets:[{data:[65,12,13,10],backgroundColor:['#2e7d32','#005f99','#8a5a3b','#4aa3e0']}]},
+          options:{plugins:{legend:{position:'bottom'}},responsive:true}
+        });
+      }
+    }
+  }
+
+  /* -------------------------
+     STUDENT: populate
+     ------------------------- */
+  function populateStudentDashboard(){
+    // lessons count
+    $('#lessonsCount').textContent = demoCourses.length;
+    // courses grid
+    const cg = $('#coursesGrid');
+    if(cg){
+      cg.innerHTML = '';
+      demoCourses.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'course-card pop';
+        card.innerHTML = `<h4>${c.title}</h4><div class="muted">Progress</div>
+                          <div class="progress"><div style="width:${c.progress}%"></div></div>`;
+        cg.appendChild(card);
+      });
+    }
+  }
+
+  // render initial view - show login
+  (function init(){
+    $all('.page-section').forEach(s => s.style.display = 'none');
+    $('#loginSection').style.display = '';
+    // show sidebar by default only on wide screens
+    if(window.innerWidth < 900) $('#sidebar').classList.add('hidden');
+  })();
+
+  </script>
+</body>
+</html>
